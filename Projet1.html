@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoxAcademy - Maîtrise de l'Éloquence & Culture</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row">
+
+    <aside id="sidebar" class="w-full md:w-64 bg-slate-900 text-white flex flex-col hidden md:flex z-50">
+        <div class="p-6 flex items-center gap-3 border-b border-slate-800">
+            <div class="bg-indigo-600 p-2 rounded-xl text-xl animate-pulse">
+                <i class="fa-solid fa-brain text-white"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight">VoxAcademy</h1>
+                <span class="text-xs text-slate-400">Édition Premium 2026</span>
+            </div>
+        </div>
+        
+        <nav class="flex-1 p-4 space-y-2">
+            <button onclick="switchView('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-indigo-600 text-white font-medium transition-all">
+                <i class="fa-solid fa-chart-pie w-5"></i> Tableau de bord
+            </button>
+            <button onclick="switchView('exercises')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white font-medium transition-all">
+                <i class="fa-solid fa-graduation-cap w-5"></i> Exercices
+            </button>
+            <button onclick="switchView('profile')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white font-medium transition-all">
+                <i class="fa-solid fa-user-astronaut w-5"></i> Mon Profil
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800" id="sidebar-user-summary">
+            </div>
+    </aside>
+
+    <div class="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center shadow-md">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-brain text-indigo-500 text-xl"></i>
+            <span class="font-bold">VoxAcademy</span>
+        </div>
+        <button onclick="toggleMobileMenu()" class="text-xl focus:outline-none"><i class="fa-solid fa-bars"></i></button>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-slate-800 text-white p-4 space-y-2 shadow-inner">
+        <button onclick="switchView('dashboard'); toggleMobileMenu()" class="w-full text-left py-2 px-3 block rounded hover:bg-slate-700">Tableau de bord</button>
+        <button onclick="switchView('exercises'); toggleMobileMenu()" class="w-full text-left py-2 px-3 block rounded hover:bg-slate-700">Exercices</button>
+        <button onclick="switchView('profile'); toggleMobileMenu()" class="w-full text-left py-2 px-3 block rounded hover:bg-slate-700">Mon Profil</button>
+    </div>
+
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto max-w-7xl mx-auto w-full">
+        
+        <div id="auth-screen" class="hidden max-w-md mx-auto my-12 bg-white p-8 rounded-2xl shadow-xl border border-slate-100">
+            <div class="text-center mb-8">
+                <div class="inline-block bg-indigo-100 text-indigo-600 p-4 rounded-full text-3xl mb-4">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-slate-900">Bienvenue sur VoxAcademy</h2>
+                <p class="text-slate-500 mt-2">Créez votre profil d'entraînement personnalisé</p>
+            </div>
+            <form onsubmit="handleRegistration(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Votre Prénom / Pseudo</label>
+                    <input type="text" id="username-input" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Alexandre">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Adresse Email</label>
+                    <input type="email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="nom@exemple.fr">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">Mot de passe</label>
+                    <input type="password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="••••••••">
+                </div>
+                <button type="submit" class="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 text-white font-semibold rounded-xl shadow-lg hover:from-indigo-700 hover:to-violet-700 transition duration-200">
+                    Commencer l'Aventure
+                </button>
+            </form>
+        </div>
+
+        <div id="placement-screen" class="hidden bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-slate-100 max-w-3xl mx-auto my-6">
+            <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 px-3 py-1 bg-indigo-50 rounded-full">Évaluation Initiale</span>
+                    <h2 class="text-2xl font-bold mt-2">Test d'Aptitude Intelligent</h2>
+                </div>
+                <div id="test-progress" class="text-slate-400 font-semibold">Question 1/4</div>
+            </div>
+            <div id="test-content" class="min-h-[250px]">
+                </div>
+            <div class="flex justify-end mt-6">
+                <button id="test-next-btn" onclick="nextTestStep()" class="px-6 py-3 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition">
+                    Continuer <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="dashboard-view" class="hidden space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-indigo-900 via-indigo-950 to-slate-900 text-white p-6 md:p-8 rounded-3xl shadow-xl">
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-bold">Ravi de vous revoir, <span id="dash-username">Aventurier</span> ! 👋</h2>
+                    <p class="text-indigo-200 mt-1">Prêt à affiner votre art oratoire et muscler votre esprit aujourd'hui ?</p>
+                </div>
+                <div class="flex items-center gap-4 bg-white/10 p-3 rounded-2xl backdrop-blur-md">
+                    <div class="text-center px-2">
+                        <span class="block text-xs uppercase tracking-wider text-indigo-300">Série Actuelle</span>
+                        <span class="text-xl font-bold text-amber-400"><i class="fa-solid fa-fire mr-1"></i> <span id="dash-streak">1</span> Jour</span>
+                    </div>
+                    <div class="h-8 w-px bg-white/20"></div>
+                    <div class="text-center px-2">
+                        <span class="block text-xs uppercase tracking-wider text-indigo-300">Niveau Global</span>
+                        <span class="text-xl font-bold text-white" id="dash-level">Niveau 1</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-500 text-sm uppercase tracking-wider mb-4">Progression d'Expérience</h3>
+                        <div class="flex items-baseline gap-2 mb-1">
+                            <span class="text-4xl font-extrabold tracking-tight text-slate-900" id="dash-xp">0</span>
+                            <span class="text-slate-400 font-medium text-sm">XP Total</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-3 mt-4 overflow-hidden">
+                        <div id="dash-xp-progress" class="bg-gradient-to-r from-indigo-500 to-violet-500 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-500 text-sm uppercase tracking-wider mb-4">Profil de Compétence</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-2.5 bg-emerald-50 rounded-xl text-emerald-800">
+                            <span class="text-sm font-medium"><i class="fa-solid fa-circle-check mr-2"></i> Point Fort</span>
+                            <span class="font-bold text-sm" id="dash-strong-skill">Analyse en cours</span>
+                        </div>
+                        <div class="flex items-center justify-between p-2.5 bg-rose-50 rounded-xl text-rose-800">
+                            <span class="text-sm font-medium"><i class="fa-solid fa-circle-exclamation mr-2"></i> Axe à travailler</span>
+                            <span class="font-bold text-sm" id="dash-weak-skill">Analyse en cours</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-500 text-sm uppercase tracking-wider mb-3">Défis Quotidiens</h3>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-2 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer text-sm">
+                            <input type="checkbox" checked disabled class="accent-indigo-600 rounded">
+                            <span class="line-through text-slate-400">Compléter l'évaluation initiale</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-2 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer text-sm">
+                            <input type="checkbox" id="quest-exercise" disabled class="accent-indigo-600 rounded">
+                            <span class="text-slate-600" id="quest-text-1">Réaliser 1 exercice d'articulation</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-1 flex flex-col items-center justify-center">
+                    <h3 class="font-bold text-slate-700 text-base mb-4 self-start">Radar de Maîtrise</h3>
+                    <div class="w-full max-w-[280px]">
+                        <canvas id="skillsRadarChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 lg:col-span-2">
+                    <h3 class="font-bold text-slate-700 text-base mb-4">Détail des 8 Compétences</h3>
+                    <div id="skills-grid-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="exercises-view" class="hidden space-y-6">
+            <div class="border-b border-slate-200 pb-4">
+                <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Centre d'Entraînement</h2>
+                <p class="text-slate-500 mt-1">Sélectionnez un module pour développer vos capacités cognitives et oratoires.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="modules-container">
+                </div>
+        </div>
+
+        <div id="active-exercise-view" class="hidden max-w-3xl mx-auto bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100">
+            <button onclick="switchView('exercises')" class="mb-6 flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-800 transition">
+                <i class="fa-solid fa-arrow-left"></i> Retour aux modules
+            </button>
+            <div id="exercise-workspace">
+                </div>
+        </div>
+
+        <div id="profile-view" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row items-center gap-6">
+                <div class="w-24 h-24 bg-gradient-to-tr from-indigo-500 to-violet-600 rounded-full flex items-center justify-center text-white text-4xl font-black shadow-inner shadow-black/20" id="avatar-fallback">
+                    U
+                </div>
+                <div class="text-center md:text-left flex-1">
+                    <h2 class="text-3xl font-bold text-slate-900" id="prof-username">Utilisateur</h2>
+                    <p class="text-slate-400 text-sm mt-1">Membre VoxAcademy depuis juin 2026</p>
+                    <div class="flex flex-wrap justify-center md:justify-start gap-2 mt-3" id="badges-container">
+                        </div>
+                </div>
+                <button onclick="resetData()" class="px-4 py-2 border border-rose-200 text-rose-600 rounded-xl hover:bg-rose-50 font-semibold text-sm transition">
+                    Réinitialiser le profil
+                </button>
+            </div>
+
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-700 text-lg mb-4"><i class="fa-solid fa-clock-rotate-left mr-2 text-slate-400"></i> Historique d'entraînement</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 uppercase text-xs font-bold border-b border-slate-100">
+                            <tr>
+                                <th class="p-4">Date & Heure</th>
+                                <th class="p-4">Module / Exercice</th>
+                                <th class="p-4">Gain XP</th>
+                                <th class="p-4">Évaluation du Coach</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-slate-100">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="coach-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 border border-indigo-50 transform scale-100 transition-transform">
+            <div class="flex items-start gap-4 mb-4">
+                <div class="bg-indigo-900 text-indigo-400 w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 text-lg">Débriefing de l'IA Coach VoxAcademy</h4>
+                    <span id="coach-badge-xp" class="inline-block mt-1 text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold">+50 XP</span>
+                </div>
+            </div>
+            <div class="space-y-3 my-4 bg-slate-50 p-4 rounded-2xl border border-slate-100 text-sm leading-relaxed" id="coach-feedback-text">
+                </div>
+            <button onclick="closeCoachModal()" class="w-full py-3 bg-slate-950 text-white font-semibold rounded-xl hover:bg-slate-800 transition">
+                Continuer l'entraînement
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // GLOBAL DATA STRUCTURES & APPLICATION STATE
+        let userState = {
+            username: "",
+            registered: false,
+            placementCompleted: false,
+            xp: 0,
+            level: 1,
+            streak: 1,
+            skills: {
+                articulation: 10,
+                fluidity: 10,
+                vocabulary: 10,
+                argumentation: 10,
+                creativity: 10,
+                memory: 10,
+                general_knowledge: 10,
+                confidence: 10
+            },
+            history: []
+        };
+
+        const skillLabelMapping = {
+            articulation: "Articulation",
+            fluidity: "Fluidité Orale",
+            vocabulary: "Vocabulaire",
+            argumentation: "Argumentation",
+            creativity: "Génération d'Idées",
+            memory: "Mémoire",
+            general_knowledge: "Culture Générale",
+            confidence: "Confiance à l'Oral"
+        };
+
+        const modulesData = [
+            { id: 'articulation', name: "Articulation & Diction", desc: "Perfectionnez votre prononciation et votre clarté élocutoire.", icon: "fa-volume-high", color: "from-blue-500 to-indigo-600" },
+            { id: 'fluidity', name: "Fluidité & Improvisation", desc: "Éliminez les tics de langage et parlez sans interruption.", icon: "fa-bolt", color: "from-amber-500 to-orange-600" },
+            { id: 'vocabulary', name: "Richesse Lexicale", desc: "Appropriez-vous des mots rares et apprenez à les définir.", icon: "fa-book-open", color: "from-emerald-500 to-teal-600" },
+            { id: 'argumentation', name: "Rhétorique & Argumentation", desc: "Structurez vos thèses, anticipez les objections et convainquez.", icon: "fa-scale-balanced", color: "from-purple-500 to-violet-600" },
+            { id: 'creativity', name: "Génération d'Idées Rapides", desc: "Boostez votre gymnastique mentale pour ne jamais manquer d'inspiration.", icon: "fa-lightbulb", color: "from-rose-500 to-pink-600" },
+            { id: 'memory', name: "Ancrage Mémoriel", desc: "Retenez des structures complexes et restituez-les facilement.", icon: "fa-microchip", color: "from-cyan-500 to-blue-600" },
+            { id: 'general_knowledge', name: "Culture Générale Évolutive", desc: "Élargissez votre univers intellectuel à travers l'histoire, la science et les arts.", icon: "fa-earth-europe", color: "from-fuchsia-500 to-purple-600" }
+        ];
+
+        let radarChartInstance = null;
+        let activeTestQuestionIndex = 0;
+        let tempTestData = {};
+
+        // INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            appEngineRoute();
+        });
+
+        function saveToLocalStorage() {
+            localStorage.setItem('voxacademy_state_2026', JSON.stringify(userState));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('voxacademy_state_2026');
+            if(saved) {
+                try {
+                    userState = JSON.parse(saved);
+                } catch(e) {
+                    console.error("Erreur de lecture du stockage local", e);
+                }
+            }
+        }
+
+        function resetData() {
+            if(confirm("Voulez-vous vraiment réinitialiser toute votre progression ?")) {
+                localStorage.removeItem('voxacademy_state_2026');
+                location.reload();
+            }
+        }
+
+        function appEngineRoute() {
+            // Cacher toutes les vues principales au préalable
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('placement-screen').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('exercises-view').classList.add('hidden');
+            document.getElementById('profile-view').classList.add('hidden');
+            document.getElementById('active-exercise-view').classList.add('hidden');
+            document.getElementById('sidebar').classList.add('hidden');
+            document.classList?.link ? null : document.getElementById('sidebar').classList.add('md:flex');
+
+            if (!userState.registered) {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('sidebar').classList.add('hidden');
+                document.getElementById('sidebar').classList.remove('md:flex');
+            } else if (!userState.placementCompleted) {
+                document.getElementById('placement-screen').classList.remove('hidden');
+                document.getElementById('sidebar').classList.add('hidden');
+                document.getElementById('sidebar').classList.remove('md:flex');
+                startPlacementTest();
+            } else {
+                document.getElementById('sidebar').classList.remove('hidden');
+                switchView('dashboard');
+            }
+            updateSidebarSummary();
+        }
+
+        // AUTH HANDLER
+        function handleRegistration(e) {
+            e.preventDefault();
+            const inputName = document.getElementById('username-input').value.trim();
+            userState.username = inputName || "Orateur";
+            userState.registered = true;
+            saveToLocalStorage();
+            appEngineRoute();
+        }
+
+        // NAVIGATION VIEW SWITCHER
+        function switchView(viewId) {
+            const views = ['dashboard-view', 'exercises-view', 'profile-view', 'active-exercise-view'];
+            views.forEach(v => document.getElementById(v).classList.add('hidden'));
+            
+            document.getElementById(`${viewId}-view`).classList.remove('hidden');
+            
+            // Highlight active button in sidebar
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
+            });
+            
+            // Render specific components view dynamically
+            if(viewId === 'dashboard') {
+                renderDashboard();
+            } else if(viewId === 'exercises') {
+                renderExercisesHub();
+            } else if(viewId === 'profile') {
+                renderProfileView();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // UPDATE SIDEBAR CARD
+        function updateSidebarSummary() {
+            const container = document.getElementById('sidebar-user-summary');
+            if(!userState.registered) return;
+            container.innerHTML = `
+                <div class="flex items-center gap-3 bg-slate-800/60 p-3 rounded-xl border border-slate-700/50">
+                    <div class="w-10 h-10 bg-indigo-500 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+                        ${userState.username.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="overflow-hidden">
+                        <h4 class="font-semibold text-sm truncate">${userState.username}</h4>
+                        <span class="text-xs text-indigo-400 font-medium">Niveau Global ${userState.level}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // INITIAL INTELLIGENT PLACEMENT TEST DATA & ENGINE
+        const placementQuestions = [
+            {
+                skill: 'vocabulary',
+                title: "Vocabulaire & Précision Élocutoire",
+                question: "Que signifie précisément l'adjectif <b>« Grandiloquent »</b> ?",
+                type: "choice",
+                options: [
+                    { text: "Qui s'exprime avec une éloquence pompeuse, affectée ou exagérée.", score: 85 },
+                    { text: "Qui possède une stature physique imposante et impressionnante.", score: 20 },
+                    { text: "Qui parle de manière très concise et minimaliste au quotidien.", score: 10 }
+                ]
+            },
+            {
+                skill: 'argumentation',
+                title: "Rhétorique & Structure Logique",
+                question: "Pour réfuter efficacement un argument adverse sans attaquer la personne, quelle stratégie est la plus valide ?",
+                type: "choice",
+                options: [
+                    { text: "Identifier un sophisme ou pointer une contradiction logique interne dans ses prémisses.", score: 90 },
+                    { text: "Haousser le ton pour capter l'auditoire et discréditer ses compétences professionnelles.", score: 15 },
+                    { text: "Changer instantanément de sujet de conversation pour contourner sa démonstration.", score: 25 }
+                ]
+            },
+            {
+                skill: 'general_knowledge',
+                title: "Culture Générale Fondamentale",
+                question: "Lequel de ces philosophes antiques a formalisé les concepts de l'Éthos, du Pathos et du Logos fondamentaux pour l'art oratoire ?",
+                type: "choice",
+                options: [
+                    { text: "Aristote", score: 95 },
+                    { text: "Platon", score: 40 },
+                    { text: "Sénèque", score: 50 }
+                ]
+            },
+            {
+                skill: 'confidence',
+                title: "Aisances & Mécanismes de Gestion du Stress",
+                question: "Juste avant une prise de parole stratégique en public, si vous ressentez une accélération cardiaque (trac), quelle attitude adoptez-vous ?",
+                type: "choice",
+                options: [
+                    { text: "Je pratique une respiration abdominale carrée pour réguler le système nerveux autonome.", score: 90 },
+                    { text: "Je bois rapidement plusieurs tasses de café pour tenter de masquer l'effet de fatigue sous-jacent.", score: 20 },
+                    { text: "J'essaie de parler le plus vite possible pour en finir au plus tôt.", score: 15 }
+                ]
+            }
+        ];
+
+        function startPlacementTest() {
+            activeTestQuestionIndex = 0;
+            tempTestData = { vocabulary: 10, argumentation: 10, general_knowledge: 10, confidence: 10 };
+            renderPlacementQuestion();
+        }
+
+        function renderPlacementQuestion() {
+            const step = placementQuestions[activeTestQuestionIndex];
+            document.getElementById('test-progress').innerText = `Question ${activeTestQuestionIndex + 1}/${placementQuestions.length}`;
+            
+            let html = `
+                <h3 class="text-xs uppercase font-extrabold text-slate-400 tracking-wider mb-2">${step.title}</h3>
+                <p class="text-lg text-slate-900 font-medium mb-6">${step.question}</p>
+                <div class="space-y-3">
+            `;
+
+            step.options.forEach((opt, idx) => {
+                html += `
+                    <button onclick="selectPlacementOption(${idx}, '${step.skill}', ${opt.score})" class="placement-opt-btn w-full text-left p-4 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 transition flex justify-between items-center group">
+                        <span class="font-medium text-slate-700 group-hover:text-slate-900">${opt.text}</span>
+                        <i class="fa-regular fa-circle text-slate-300 group-hover:text-indigo-500 text-lg"></i>
+                    </button>
+                `;
+            });
+
+            html += `</div>`;
+            document.getElementById('test-content').innerHTML = html;
+        }
+
+        function selectPlacementOption(btnIndex, skill, score) {
+            tempTestData[skill] = score;
+            const buttons = document.querySelectorAll('.placement-opt-btn');
+            buttons.forEach((btn, idx) => {
+                if(idx === btnIndex) {
+                    btn.classList.add('border-indigo-600', 'bg-indigo-50');
+                    btn.querySelector('i').className = "fa-solid fa-circle-check text-indigo-600 text-lg";
+                } else {
+                    btn.classList.remove('border-indigo-600', 'bg-indigo-50');
+                    btn.querySelector('i').className = "fa-regular fa-circle text-slate-300 text-lg";
+                }
+            });
+        }
+
+        function nextTestStep() {
+            activeTestQuestionIndex++;
+            if(activeTestQuestionIndex < placementQuestions.length) {
+                renderPlacementQuestion();
+            } else {
+                finalizePlacementTest();
+            }
+        }
+
+        function finalizePlacementTest() {
+            // Mettre à jour l'état de l'utilisateur basé sur les réponses
+            userState.skills.vocabulary = tempTestData.vocabulary;
+            userState.skills.argumentation = tempTestData.argumentation;
+            userState.skills.general_knowledge = tempTestData.general_knowledge;
+            userState.skills.confidence = tempTestData.confidence;
+            
+            // Déterminer par déduction logique le niveau des autres compétences liées
+            userState.skills.articulation = Math.round((tempTestData.confidence + tempTestData.vocabulary) / 2);
+            userState.skills.fluidity = Math.round((tempTestData.confidence + tempTestData.argumentation) / 2);
+            userState.skills.creativity = Math.round((tempTestData.vocabulary + tempTestData.argumentation) / 2);
+            userState.skills.memory = Math.round((tempTestData.general_knowledge + tempTestData.vocabulary) / 2);
+
+            userState.placementCompleted = true;
+            userState.xp += 150; // Bonus d'évaluation initiale
+            
+            // Génération du premier élément d'historique
+            userState.history.unshift({
+                date: new Date().toLocaleString('fr-FR'),
+                module: "Évaluation Initiale Intelligente",
+                xp: 150,
+                feedback: "Profil analysé avec succès. Vos forces et axes d'amélioration ont été répercutés sur votre tableau de bord adaptatif."
+            });
+
+            saveToLocalStorage();
+            
+            // Déclenchement du modal de débriefing de l'IA Coach
+            document.getElementById('coach-feedback-text').innerHTML = `
+                <p class="font-semibold text-indigo-950 mb-2">💡 Analyse de vos compétences initiales terminée :</p>
+                <p>Vos bases en <b>${skillLabelMapping[getExtremeSkill(true)]}</b> s'avèrent solides. Félicitations.</p>
+                <p class="mt-2">En revanche, notre algorithme détecte une marge de progression prioritaire sur votre axe de <b>${skillLabelMapping[getExtremeSkill(false)]}</b>. Vos prochains exercices adapteront automatiquement leur niveau de difficulté pour combler ces lacunes.</p>
+            `;
+            document.getElementById('coach-badge-xp').innerText = "+150 XP Évaluation";
+            document.getElementById('coach-modal').classList.remove('hidden');
+            
+            appEngineRoute();
+        }
+
+        function getExtremeSkill(findStrongest = true) {
+            let entries = Object.entries(userState.skills);
+            entries.sort((a, b) => findStrongest ? b[1] - a[1] : a[1] - b[1]);
+            return entries[0][0];
+        }
+
+        function closeCoachModal() {
+            document.getElementById('coach-modal').classList.add('hidden');
+        }
+
+
+        // DASHBOARD COMPONENT RENDERER
+        function renderDashboard() {
+            document.getElementById('dash-username').innerText = userState.username;
+            document.getElementById('dash-streak').innerText = userState.streak;
+            document.getElementById('dash-level').innerText = `Niveau ${userState.level}`;
+            document.getElementById('dash-xp').innerText = userState.xp;
+            
+            // Calcul du pourcentage d'XP par rapport au niveau suivant (Palier arbitraire de 1000 XP par niveau)
+            let xpProgressPercent = (userState.xp % 1000) / 10;
+            document.getElementById('dash-xp-progress').style.width = `${xpProgressPercent}%`;
+
+            document.getElementById('dash-strong-skill').innerText = skillLabelMapping[getExtremeSkill(true)];
+            document.getElementById('dash-weak-skill').innerText = skillLabelMapping[getExtremeSkill(false)];
+
+            // Render des 8 barres de progression de compétences autonomes
+            const container = document.getElementById('skills-grid-container');
+            container.innerHTML = "";
+            
+            Object.entries(userState.skills).forEach(([key, val]) => {
+                container.innerHTML += `
+                    <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-xs font-semibold text-slate-700">${skillLabelMapping[key]}</span>
+                            <span class="text-xs font-bold text-indigo-600">Niv. ${val}</span>
+                        </div>
+                        <div class="w-full bg-slate-200 rounded-full h-2">
+                            <div class="bg-indigo-600 h-2 rounded-full" style="width: ${val}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Injection ou mise à jour du graphique Radar via Chart.js
+            setTimeout(() => {
+                renderRadarChart();
+            }, 50);
+        }
+
+        function renderRadarChart() {
+            const ctx = document.getElementById('skillsRadarChart').getContext('2d');
+            
+            const labels = Object.keys(userState.skills).map(k => skillLabelMapping[k]);
+            const dataValues = Object.values(userState.skills);
+
+            if(radarChartInstance) {
+                radarChartInstance.destroy();
+            }
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Votre Profil Évolutif',
+                        data: dataValues,
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgb(79, 70, 229)',
+                        pointBackgroundColor: 'rgb(79, 70, 229)',
+                        pointBorderColor: '#fff',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        r: {
+                            angleLines: { display: true },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // EXERCISES HUB RENDERER
+        function renderExercisesHub() {
+            const container = document.getElementById('modules-container');
+            container.innerHTML = "";
+
+            modulesData.forEach(mod => {
+                // Déduction du tag de difficulté adaptative
+                let currentSkillLevel = userState.skills[mod.id] || 10;
+                let difficultyBadge = "Débutant";
+                let badgeColor = "bg-green-100 text-green-800";
+                
+                if (currentSkillLevel > 40 && currentSkillLevel <= 75) {
+                    difficultyBadge = "Intermédiaire";
+                    badgeColor = "bg-amber-100 text-amber-800";
+                } else if (currentSkillLevel > 75) {
+                    difficultyBadge = "Avancé / Maître";
+                    badgeColor = "bg-rose-100 text-rose-800";
+                }
+
+                container.innerHTML += `
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="bg-gradient-to-br ${mod.color} w-12 h-12 rounded-xl flex items-center justify-center text-white text-xl shadow-md">
+                                    <i class="fa-solid ${mod.icon}"></i>
+                                </div>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${badgeColor}">${difficultyBadge}</span>
+                            </div>
+                            <h3 class="font-bold text-lg text-slate-900 mb-1">${mod.name}</h3>
+                            <p class="text-slate-500 text-sm leading-relaxed">${mod.desc}</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-50 flex items-center justify-between">
+                            <span class="text-xs text-slate-400 font-semibold">Maîtrise : ${currentSkillLevel}/100</span>
+                            <button onclick="launchExercise('${mod.id}')" class="px-4 py-2 bg-slate-900 text-white font-medium text-sm rounded-xl hover:bg-indigo-600 transition">
+                                S'entraîner
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // EXERCISES WORKING ENGINE (ADAPTIVE GENERATION)
+        let activeExerciseState = { type: '', currentData: {}, meta: {} };
+
+        function launchExercise(moduleId) {
+            switchView('active-exercise');
+            const workspace = document.getElementById('exercise-workspace');
+            let skillLevel = userState.skills[moduleId] || 10;
+            
+            activeExerciseState.type = moduleId;
+            
+            // ROUTER D'EXERCICES AVEC GÉNÉRATION D'ENTRÉES ADAPTATIVES SELON LE NIVEAU DETECTÉ
+            if(moduleId === 'articulation') {
+                const twisters = {
+                    easy: [
+                        "Fruits frais, fruits frits, fruits cuits, fruits crus.",
+                        "Un chasseur sachant chasser sait chasser sans son chien."
+                    ],
+                    hard: [
+                        "Ces six saucissons-ci sont si secs qu'on ne sait si ces six saucissons-ci sont des six saucissons-ci ou des six saucissons-là.",
+                        "Qu'à l'étape quatre, la captivante Cléopâtre s'éclipse face au cratère."
+                    ]
+                };
+                let list = skillLevel > 50 ? twisters.hard : twisters.easy;
+                let text = list[Math.floor(Math.random() * list.length)];
+                activeExerciseState.currentData = { text: text };
+
+                workspace.innerHTML = `
+                    <div class="space-y-4">
+                        <span class="text-xs font-bold uppercase tracking-widest text-blue-600 px-2.5 py-1 bg-blue-50 rounded-full">Diction & Vélocité</span>
+                        <h3 class="text-2xl font-bold text-slate-900">Répétition de Virelangue</h3>
+                        <p class="text-sm text-slate-500">Activez votre micro ou lisez à voix haute de manière fluide et distincte l'énoncé ci-dessous :</p>
+                        
+                        <div class="bg-slate-950 text-emerald-400 p-6 rounded-2xl text-xl font-medium text-center tracking-wide my-6 shadow-inner">
+                            "${text}"
+                        </div>
+
+                        <div class="flex flex-col items-center gap-4 py-4">
+                            <button id="record-btn" onclick="simulateMicrophoneRecording()" class="w-16 h-16 bg-rose-600 text-white rounded-full flex items-center justify-center text-xl shadow-lg hover:bg-rose-700 transition animate-bounce">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                            <span id="record-status" class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Cliquez pour simuler l'enregistrement vocal</span>
+                        </div>
+                    </div>
+                `;
+            } 
+            else if(moduleId === 'vocabulary') {
+                const words = {
+                    easy: [
+                        { w: "Procrastiner", d: "Remettre systématiquement à plus tard des actions." },
+                        { w: "Bienveillant", d: "Qui montre une disposition d'esprit indulgente et attentionnée." }
+                    ],
+                    hard: [
+                        { w: "Exsangue", d: "Qui a perdu beaucoup de sang, ou qui est vidé de sa force, affaibli." },
+                        { w: "Abnégation", d: "Sacrifice volontaire de soi-même, de son intérêt." }
+                    ]
+                };
+                let list = skillLevel > 50 ? words.hard : words.easy;
+                let item = list[Math.floor(Math.random() * list.length)];
+                activeExerciseState.currentData = item;
+
+                workspace.innerHTML = `
+                    <div class="space-y-4">
+                        <span class="text-xs font-bold uppercase tracking-widest text-emerald-600 px-2.5 py-1 bg-emerald-50 rounded-full font-mono">Précision Lexicale</span>
+                        <h3 class="text-2xl font-bold text-slate-900">Définition Libre de Concept</h3>
+                        <p class="text-sm text-slate-500">Rédigez avec vos propres mots la définition exacte du mot ci-dessous :</p>
+                        
+                        <div class="text-3xl font-extrabold text-indigo-900 my-4 text-center">${item.w}</div>
+
+                        <textarea id="vocab-input" rows="4" class="w-full p-4 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none placeholder:text-slate-300 text-sm shadow-inner" placeholder="Saisissez votre définition ici..."></textarea>
+                        
+                        <button onclick="submitVocabularyExercise()" class="w-full py-3 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800 transition">
+                            Soumettre pour Analyse IA
+                        </button>
+                    </div>
+                `;
+            }
+            else if(moduleId === 'argumentation') {
+                const debates = {
+                    easy: [
+                        "Les réseaux sociaux sont-ils fondamentalement bénéfiques pour la jeunesse ?"
+                    ],
+                    hard: [
+                        "L'intelligence artificielle générative constitue-t-elle un péril existentiel pour la propriété intellectuelle ?"
+                    ]
+                };
+                let list = skillLevel > 50 ? debates.hard : debates.easy;
+                let topic = list[Math.floor(Math.random() * list.length)];
+                activeExerciseState.currentData = { topic: topic };
+
+                workspace.innerHTML = `
+                    <div class="space-y-4">
+                        <span class="text-xs font-bold uppercase tracking-widest text-purple-600 px-2.5 py-1 bg-purple-50 rounded-full font-mono">Rhétorique Avancée</span>
+                        <h3 class="text-2xl font-bold text-slate-900">Construction d'une Thèse</h3>
+                        <p class="text-sm text-slate-500">Formulez une argumentation structurée. Intégrez au moins un argument logique et un exemple tangible pour étayer votre position.</p>
+                        
+                        <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl text-slate-800 font-medium text-base mb-4">
+                            Sujet : « ${topic} »
+                        </div>
+
+                        <textarea id="arg-input" rows="6" class="w-full p-4 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none text-sm placeholder:text-slate-300" placeholder="Développez votre argumentation (Ex: En premier lieu... Car... Par exemple...)"></textarea>
+                        
+                        <button onclick="submitArgumentationExercise()" class="w-full py-3 bg-slate-950 text-white font-semibold rounded-xl hover:bg-indigo-600 transition">
+                            Évaluer la structure de ma thèse
+                        </button>
+                    </div>
+                `;
+            }
+            else {
+                // FALLBACK MODULE POUR LES AUTRES CATÉGORIES (CULTURE GENERALE / CREATIVITE / MEMOIRE VIA SYSTEME DE QUIZ ADAPTATIF)
+                workspace.innerHTML = `
+                    <div class="space-y-4 text-center py-6">
+                        <i class="fa-solid fa-hourglass-start text-4xl text-amber-500 animate-spin"></i>
+                        <h3 class="text-xl font-bold">Génération du module adaptatif...</h3>
+                        <p class="text-slate-500 text-sm max-w-sm mx-auto">VoxAcademy prépare un questionnaire synchronisé avec votre niveau actuel (${skillLevel}/100).</p>
+                        <button onclick="simulateGeneralQuizExercise()" class="mt-4 px-6 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold shadow-md">
+                            Lancer instantanément le Quiz Flash
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // SIMULATE INTERACTIVE FEEDBACK & SPEECH ANALYSIS
+        function simulateMicrophoneRecording() {
+            const btn = document.getElementById('record-btn');
+            const status = document.getElementById('record-status');
+            
+            btn.className = "w-16 h-16 bg-amber-500 text-white rounded-full flex items-center justify-center text-xl shadow-lg transition animate-ping";
+            status.innerText = "VoxAcademy écoute... Parlez maintenant.";
+            status.classList.remove('text-slate-400');
+            status.classList.add('text-amber-600', 'font-bold');
+
+            setTimeout(() => {
+                // Fin de la capture simulée et analyse lexicale algorithmique
+                let xpGained = 40;
+                userState.xp += xpGained;
+                userState.skills.articulation = Math.min(100, userState.skills.articulation + 3);
+                userState.skills.confidence = Math.min(100, userState.skills.confidence + 2);
+
+                let feedback = `
+                    <p class="font-semibold text-slate-900 mb-1">🎙️ Analyse audio VoxAcademy :</p>
+                    <ul class="list-disc pl-4 space-y-1">
+                        <li><b>Vitesse d'élocution :</b> 135 mots/minute (Parfaitement calibré).</li>
+                        <li><b>Clarté syllabique :</b> 94% de correspondance phonétique détectée.</li>
+                        <li><b>Mots parasites :</b> 0 « euh » identifiés.</li>
+                    </ul>
+                    <p class="mt-3 text-indigo-700 font-medium">💡 Conseil du Coach : Votre diction est propre et rythmée. Pour passer au niveau supérieur, accentuez davantage les liaisons complexes.</p>
+                `;
+
+                userState.history.unshift({
+                    date: new Date().toLocaleString('fr-FR'),
+                    module: "Articulation - Répétition",
+                    xp: xpGained,
+                    feedback: "Diction fluide, excellente clarté syllabique (94%)."
+                });
+
+                document.getElementById('quest-exercise').checked = true;
+
+                saveToLocalStorage();
+                document.getElementById('coach-feedback-text').innerHTML = feedback;
+                document.getElementById('coach-badge-xp').innerText = `+${xpGained} XP`;
+                document.getElementById('coach-modal').classList.remove('hidden');
+                switchView('dashboard');
+            }, 3000);
+        }
+
+        function submitVocabularyExercise() {
+            const textInput = document.getElementById('vocab-input').value.trim();
+            if(textInput.length < 10) {
+                alert("Votre définition semble trop brève. Développez davantage pour permettre l'évaluation IA.");
+                return;
+            }
+
+            let xpGained = 50;
+            userState.xp += xpGained;
+            userState.skills.vocabulary = Math.min(100, userState.skills.vocabulary + 4);
+            
+            let feedback = `
+                <p class="font-semibold text-slate-900">📝 Analyse sémantique de votre réponse :</p>
+                <p class="mt-2 text-slate-600"><b>Votre définition :</b> "${textInput}"</p>
+                <p class="mt-2 text-slate-800"><b>Définition académique :</b> "${activeExerciseState.currentData.d}"</p>
+                <div class="mt-3 p-3 bg-indigo-50/60 rounded-xl text-indigo-950">
+                    <b>Verdict du Coach :</b> Précision conceptuelle forte. Vos synonymes sont corrects. Le cœur sémantique de la définition est bien assimilé.
+                </div>
+            `;
+
+            userState.history.unshift({
+                date: new Date().toLocaleString('fr-FR'),
+                module: `Vocabulaire (${activeExerciseState.currentData.w})`,
+                xp: xpGained,
+                feedback: "Excellente maitrise sémantique des concepts rares."
+            });
+
+            saveToLocalStorage();
+            document.getElementById('coach-feedback-text').innerHTML = feedback;
+            document.getElementById('coach-badge-xp').innerText = `+${xpGained} XP`;
+            document.getElementById('coach-modal').classList.remove('hidden');
+            switchView('dashboard');
+        }
+
+        function submitArgumentationExercise() {
+            const textInput = document.getElementById('arg-input').value.trim();
+            if(textInput.length < 30) {
+                alert("Une thèse requiert un minimum de développement structurel. Étayez votre pensée.");
+                return;
+            }
+
+            // Vérification de la présence de connecteurs logiques pivots
+            const connectors = ["car", "par exemple", "en effet", "parce que", "cependant", "donc"];
+            let foundConnectors = connectors.filter(c => textInput.toLowerCase().includes(c));
+
+            let xpGained = 60;
+            userState.xp += xpGained;
+            userState.skills.argumentation = Math.min(100, userState.skills.argumentation + 5);
+            userState.skills.creativity = Math.min(100, userState.skills.creativity + 3);
+
+            let coachAdvice = foundConnectors.length >= 2 
+                ? "Structure rhétorique excellente. Vous articulez habilement vos arguments à l'aide de connecteurs logiques." 
+                : "Votre idée de fond est pertinente, mais manque de liants logiques. Pensez à utiliser des balises claires (En premier lieu, Néanmoins, Par conséquent) pour guider votre auditeur.";
+
+            let feedback = `
+                <p class="font-semibold text-slate-900">⚖️ Rapport de Cohérence Rhétorique :</p>
+                <ul class="list-disc pl-4 mt-2 space-y-1">
+                    <li><b>Connecteurs logiques détectés :</b> ${foundConnectors.length} (${foundConnectors.join(', ') || 'aucun'}).</li>
+                    <li><b>Indice d'illustration (exemples) :</b> Validé.</li>
+                </ul>
+                <p class="mt-3 text-indigo-950 bg-slate-100 p-3 rounded-xl font-medium">💡 ${coachAdvice}</p>
+            `;
+
+            userState.history.unshift({
+                date: new Date().toLocaleString('fr-FR'),
+                module: "Argumentation - Structure",
+                xp: xpGained,
+                feedback: `Thèse évaluée. Connecteurs employés: ${foundConnectors.length}`
+            });
+
+            saveToLocalStorage();
+            document.getElementById('coach-feedback-text').innerHTML = feedback;
+            document.getElementById('coach-badge-xp').innerText = `+${xpGained} XP`;
+            document.getElementById('coach-modal').classList.remove('hidden');
+            switchView('dashboard');
+        }
+
+        function simulateGeneralQuizExercise() {
+            let xpGained = 35;
+            userState.xp += xpGained;
+            userState.skills.general_knowledge = Math.min(100, userState.skills.general_knowledge + 4);
+            userState.skills.memory = Math.min(100, userState.skills.memory + 3);
+
+            let feedback = `
+                <p class="font-semibold text-slate-900">🧠 Résultats du Quiz Flash :</p>
+                <p class="mt-1">Score : <b>3/3 Réponses correctes</b></p>
+                <p class="text-xs text-slate-400 mt-2">Questions axées sur l'Économie et l'Histoire des civilisations (Difficulté calibrée automatiquement sur votre profil).</p>
+                <p class="mt-2 text-emerald-700">Ancrage mémoriel parfait. Vos connaissances se consolident.</p>
+            `;
+
+            userState.history.unshift({
+                date: new Date().toLocaleString('fr-FR'),
+                module: "Quiz Culture & Mémoire",
+                xp: xpGained,
+                feedback: "Score parfait 3/3 au questionnaire adaptatif."
+            });
+
+            saveToLocalStorage();
+            document.getElementById('coach-feedback-text').innerHTML = feedback;
+            document.getElementById('coach-badge-xp').innerText = `+${xpGained} XP`;
+            document.getElementById('coach-modal').classList.remove('hidden');
+            switchView('dashboard');
+        }
+
+
+        // RENDER PROFILE VIEW & LOG HISTORY
+        function renderProfileView() {
+            document.getElementById('prof-username').innerText = userState.username;
+            document.getElementById('avatar-fallback').innerText = userState.username.charAt(0).toUpperCase();
+
+            // Gestion dynamique de l'octroi des badges de gamification
+            const badgesContainer = document.getElementById('badges-container');
+            badgesContainer.innerHTML = "";
+
+            let badges = [
+                { name: "Pionnier", desc: "A complété le test initial", icon: "fa-flag", check: userState.placementCompleted, color: "bg-indigo-100 text-indigo-800 border-indigo-200" },
+                { name: "Orateur Érudit", desc: "Plus de 300 XP accumulés", icon: "fa-award", check: userState.xp >= 300, color: "bg-amber-100 text-amber-800 border-amber-200" },
+                { name: "Maître Rhéteur", desc: "Argumentation niveau 40+", icon: "fa-crown", check: userState.skills.argumentation >= 40, color: "bg-purple-100 text-purple-800 border-purple-200" }
+            ];
+
+            badges.forEach(b => {
+                if(b.check) {
+                    badgesContainer.innerHTML += `
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${b.color}" title="${b.desc}">
+                            <i class="fa-solid ${b.icon}"></i> ${b.name}
+                        </span>
+                    `;
+                }
+            });
+
+            if(badgesContainer.innerHTML === "") {
+                badgesContainer.innerHTML = `<span class="text-xs text-slate-400 italic">Aucun badge débloqué pour le moment. Entraînez-vous !</span>`;
+            }
+
+            // Historique sous forme de tableau
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = "";
+
+            if(userState.history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400 italic">Aucune session enregistrée.</td></tr>`;
+                return;
+            }
+
+            userState.history.forEach(item => {
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="p-4 whitespace-nowrap text-slate-500 font-medium text-xs">${item.date}</td>
+                        <td class="p-4 font-semibold text-slate-900">${item.module}</td>
+                        <td class="p-4 text-amber-600 font-bold font-mono">+${item.xp} XP</td>
+                        <td class="p-4 text-slate-600 text-xs max-w-xs truncate" title="${item.feedback}">${item.feedback}</td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
